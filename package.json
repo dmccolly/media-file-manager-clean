@@ -1,0 +1,13 @@
+{
+  "name": "media-file-manager",
+  "version": "1.0.0",
+  "description": "Media asset management system with Netlify Functions",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'No build needed for Netlify Functions'"
+  },
+  "keywords": ["netlify", "functions", "media", "webflow"],
+  "author": "",
+  "license": "MIT"
+}
+

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Asset Admin Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1f2937;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .admin-header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #047857;
+        }
+        
+        .filters-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .filter-input {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+        
+        .assets-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .assets-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .assets-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .bulk-actions {
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .bulk-actions.visible {
+            opacity: 1;
+        }
+        
+        .assets-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .assets-table th,
+        .assets-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .assets-table th {
+            background: #f9fafb;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        
+        .assets-table td {
+            font-size: 0.875rem;
+        }
+        
+        .asset-checkbox {
+            margin: 0;
+        }
+        
+        .asset-title {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .asset-meta {
+            color: #6b7280;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-archived {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .featured-badge {
+            background: #ddd6fe;
+            color: #5b21b6;
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            font-size: 0.625rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .asset-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-1px);
+        }
+        
+        .pagination {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .pagination-info {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+        
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .form-checkbox {
+            margin-right: 0.5rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 1rem;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .admin-actions {
+                justify-content: center;
+            }
+            
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .assets-table {
+                font-size: 0.75rem;
+            }
+            
+            .assets-table th,
+            .assets-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1 class="admin-title">Media Asset Dashboard</h1>
+            <div class="admin-actions">
+                <a href="#" class="btn btn-primary" onclick="openUploadModal()">+ Upload Asset</a>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select id="statusFilter" class="filter-input" onchange="applyFilters()">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Search</label>
+                    <input type="text" id="searchFilter" class="filter-input" placeholder="Search title, tags..." onkeyup="applyFilters()">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Station</label>
+                    <input type="text" id="stationFilter" class="filter-input" placeholder="Filter by station" onkeyup="applyFilters()">
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-primary" onclick="loadAssets()">Refresh</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Assets Table -->
+        <div class="assets-section">
+            <div class="assets-header">
+                <h2 class="assets-title">Media Assets</h2>
+                <div class="bulk-actions" id="bulkActions">
+                    <button class="btn btn-success" onclick="bulkApprove()">Approve Selected</button>
+                    <button class="btn btn-secondary" onclick="bulkArchive()">Archive Selected</button>
+                    <button class="btn btn-danger" onclick="bulkDelete()">Delete Selected</button>
+                </div>
+            </div>
+            
+            <div id="assetsContainer">
+                <div class="loading">Loading assets...</div>
+            </div>
+            
+            <div class="pagination" id="pagination" style="display: none;">
+                <div class="pagination-info" id="paginationInfo"></div>
+                <div class="pagination-controls" id="paginationControls"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Upload New Asset</h3>
+                <button class="close-btn" onclick="closeUploadModal()">&times;</button>
+            </div>
+            <div id="uploadAlert"></div>
+            <form id="uploadForm">
+                <!-- File Upload -->
+                <div class="form-group">
+                    <label class="form-label">Media File *</label>
+                    <input type="file" id="file" class="form-input" accept="video/*,audio/*,image/*" required>
+                    <div id="fileInfo" style="margin-top: 0.5rem; font-size: 0.75rem; color: #6b7280;"></div>
+                </div>
+                
+                <!-- Title -->
+                <div class="form-group">
+                    <label class="form-label">Title *</label>
+                    <input type="text" id="title" class="form-input" required>
+                </div>
+                
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="description" class="form-input form-textarea"></textarea>
+                </div>
+                
+                <!-- Station -->
+                <div class="form-group">
+                    <label class="form-label">Station</label>
+                    <input type="text" id="station" class="form-input">
+                </div>
+                
+                <!-- Tags -->
+                <div class="form-group">
+                    <label class="form-label">Tags</label>
+                    <input type="text" id="tags" class="form-input" placeholder="Comma-separated tags">
+                </div>
+                
+                <!-- Notes -->
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea id="notes1" class="form-input form-textarea"></textarea>
+                </div>
+                
+                <!-- Original Creation Date -->
+                <div class="form-group">
+                    <label class="form-label">Original Creation Date</label>
+                    <input type="date" id="original_creation_date" class="form-input">
+                </div>
+                
+                <!-- Duration -->
+                <div class="form-group">
+                    <label class="form-label">Duration (seconds)</label>
+                    <input type="number" id="duration" class="form-input" min="0">
+                </div>
+                
+                <!-- Status -->
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="status" class="form-input">
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </div>
+                
+                <!-- Featured -->
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="is_featured" class="form-checkbox">
+                        Featured Asset
+                    </label>
+                </div>
+                
+                <!-- Scheduled Publish -->
+                <div class="form-group">
+                    <label class="form-label">Scheduled Publish Date</label>
+                    <input type="datetime-local" id="scheduled_publish_date" class="form-input">
+                </div>
+                
+                <!-- Scheduled Unpublish -->
+                <div class="form-group">
+                    <label class="form-label">Scheduled Unpublish Date</label>
+                    <input type="datetime-local" id="scheduled_unpublish_date" class="form-input">
+                </div>
+                
+                <!-- Category ID -->
+                <div class="form-group">
+                    <label class="form-label">Category ID</label>
+                    <input type="number" id="category_id" class="form-input">
+                </div>
+                
+                <!-- Collection ID -->
+                <div class="form-group">
+                    <label class="form-label">Collection ID</label>
+                    <input type="number" id="collection_id" class="form-input">
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="uploadBtn">Upload Asset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Asset</h3>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div id="editAlert"></div>
+            <form id="editForm">
+                <!-- Similar form fields as upload, but for editing -->
+                <input type="hidden" id="editAssetId">
+                
+                <div class="form-group">
+                    <label class="form-label">Title *</label>
+                    <input type="text" id="editTitle" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="editDescription" class="form-input form-textarea"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Station</label>
+                    <input type="text" id="editStation" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Tags</label>
+                    <input type="text" id="editTags" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="editStatus" class="form-input">
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="editIsFeatured" class="form-checkbox">
+                        Featured Asset
+                    </label>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - Update this URL to match your Netlify deployment
+        const API_BASE = 'https://YOUR_NETLIFY_SITE.netlify.app/.netlify/functions';
+        
+        let currentAssets = [];
+        let selectedAssets = new Set();
+        let currentPage = 1;
+        let totalPages = 1;
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadAssets();
+        });
+        
+        // Authentication check
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_BASE}/admin-files`, {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    window.location.href = '/admin-login'; // Redirect to login
+                    return;
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/admin-login';
+            }
+        }
+        
+        // Load assets
+        async function loadAssets(page = 1) {
+            try {
+                document.getElementById('assetsContainer').innerHTML = '<div class="loading">Loading assets...</div>';
+                
+                const params = new URLSearchParams({
+                    page: page,
+                    limit: 20
+                });
+                
+                const statusFilter = document.getElementById('statusFilter').value;
+                if (statusFilter) params.append('status', statusFilter);
+                
+                const response = await fetch(`${API_BASE}/admin-files?${params}`, {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load assets');
+                }
+                
+                const data = await response.json();
+                currentAssets = data.items || data;
+                currentPage = page;
+                totalPages = data.total_pages || 1;
+                
+                renderAssets();
+                renderPagination();
+                
+            } catch (error) {
+                console.error('Failed to load assets:', error);
+                document.getElementById('assetsContainer').innerHTML = 
+                    '<div class="empty-state">Failed to load assets. Please try again.</div>';
+            }
+        }
+        
+        // Render assets table
+        function renderAssets() {
+            const container = document.getElementById('assetsContainer');
+            
+            if (currentAssets.length === 0) {
+                container.innerHTML = '<div class="empty-state">No assets found.</div>';
+                return;
+            }
+            
+            const table = `
+                <table class="assets-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" onchange="toggleSelectAll(this)"></th>
+                            <th>Asset</th>
+                            <th>Status</th>
+                            <th>Station</th>
+                            <th>Submitted</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${currentAssets.map(asset => `
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="asset-checkbox" value="${asset.id}" 
+                                           onchange="toggleAssetSelection(${asset.id}, this.checked)">
+                                </td>
+                                <td>
+                                    <div class="asset-title">${asset.title}</div>
+                                    <div class="asset-meta">
+                                        ${asset.file_type} • ${formatFileSize(asset.file_size)}
+                                        ${asset.is_featured ? '<span class="featured-badge">FEATURED</span>' : ''}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-${asset.status}">${asset.status}</span>
+                                </td>
+                                <td>${asset.station || '-'}</td>
+                                <td>${asset.submitted_by || '-'}</td>
+                                <td>${formatDate(asset.created_at)}</td>
+                                <td>
+                                    <div class="asset-actions">
+                                        <button class="action-btn btn-primary" onclick="editAsset(${asset.id})">Edit</button>
+                                        <button class="action-btn btn-success" onclick="toggleFeatured(${asset.id}, ${!asset.is_featured})">
+                                            ${asset.is_featured ? 'Unfeature' : 'Feature'}
+                                        </button>
+                                        <button class="action-btn btn-danger" onclick="deleteAsset(${asset.id})">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = table;
+        }
+        
+        // Render pagination
+        function renderPagination() {
+            const pagination = document.getElementById('pagination');
+            const info = document.getElementById('paginationInfo');
+            const controls = document.getElementById('paginationControls');
+            
+            if (totalPages <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            
+            const start = (currentPage - 1) * 20 + 1;
+            const end = Math.min(currentPage * 20, currentAssets.length);
+            info.textContent = `Showing ${start}-${end} of ${currentAssets.length} assets`;
+            
+            let controlsHTML = '';
+            
+            if (currentPage > 1) {
+                controlsHTML += `<button class="btn btn-secondary" onclick="loadAssets(${currentPage - 1})">Previous</button>`;
+            }
+            
+            for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) {
+                const active = i === currentPage ? 'btn-primary' : 'btn-secondary';
+                controlsHTML += `<button class="btn ${active}" onclick="loadAssets(${i})">${i}</button>`;
+            }
+            
+            if (currentPage < totalPages) {
+                controlsHTML += `<button class="btn btn-secondary" onclick="loadAssets(${currentPage + 1})">Next</button>`;
+            }
+            
+            controls.innerHTML = controlsHTML;
+        }
+        
+        // Asset selection
+        function toggleSelectAll(checkbox) {
+            const checkboxes = document.querySelectorAll('.asset-checkbox');
+            checkboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+                toggleAssetSelection(parseInt(cb.value), cb.checked);
+            });
+        }
+        
+        function toggleAssetSelection(assetId, selected) {
+            if (selected) {
+                selectedAssets.add(assetId);
+            } else {
+                selectedAssets.delete(assetId);
+            }
+            
+            const bulkActions = document.getElementById('bulkActions');
+            if (selectedAssets.size > 0) {
+                bulkActions.classList.add('visible');
+            } else {
+                bulkActions.classList.remove('visible');
+            }
+        }
+        
+        // Bulk operations
+        async function bulkApprove() {
+            if (selectedAssets.size === 0) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin-files`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        action: 'approve',
+                        asset_ids: Array.from(selectedAssets)
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert('Assets approved successfully', 'success');
+                    loadAssets(currentPage);
+                    selectedAssets.clear();
+                    document.getElementById('bulkActions').classList.remove('visible');
+                }
+            } catch (error) {
+                showAlert('Failed to approve assets', 'error');
+            }
+        }
+        
+        async function bulkArchive() {
+            if (selectedAssets.size === 0) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin-files`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        action: 'bulk_update',
+                        asset_ids: Array.from(selectedAssets),
+                        data: { status: 'archived' }
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert('Assets archived successfully', 'success');
+                    loadAssets(currentPage);
+                    selectedAssets.clear();
+                    document.getElementById('bulkActions').classList.remove('visible');
+                }
+            } catch (error) {
+                showAlert('Failed to archive assets', 'error');
+            }
+        }
+        
+        async function bulkDelete() {
+            if (selectedAssets.size === 0) return;
+            
+            if (!confirm(`Are you sure you want to delete ${selectedAssets.size} assets? This cannot be undone.`)) {
+                return;
+            }
+            
+            try {
+                const deletePromises = Array.from(selectedAssets).map(id => 
+                    fetch(`${API_BASE}/admin-files?id=${id}`, {
+                        method: 'DELETE',
+                        credentials: 'include'
+                    })
+                );
+                
+                await Promise.all(deletePromises);
+                showAlert('Assets deleted successfully', 'success');
+                loadAssets(currentPage);
+                selectedAssets.clear();
+                document.getElementById('bulkActions').classList.remove('visible');
+            } catch (error) {
+                showAlert('Failed to delete assets', 'error');
+            }
+        }
+        
+        // Individual asset operations
+        async function toggleFeatured(assetId, featured) {
+            try {
+                const response = await fetch(`${API_BASE}/admin-files`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        action: 'feature',
+                        asset_ids: [assetId],
+                        data: { is_featured: featured }
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert(`Asset ${featured ? 'featured' : 'unfeatured'} successfully`, 'success');
+                    loadAssets(currentPage);
+                }
+            } catch (error) {
+                showAlert('Failed to update featured status', 'error');
+            }
+        }
+        
+        async function deleteAsset(assetId) {
+            if (!confirm('Are you sure you want to delete this asset? This cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin-files?id=${assetId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    showAlert('Asset deleted successfully', 'success');
+                    loadAssets(currentPage);
+                }
+            } catch (error) {
+                showAlert('Failed to delete asset', 'error');
+            }
+        }
+        
+        // Edit asset
+        async function editAsset(assetId) {
+            try {
+                const response = await fetch(`${API_BASE}/admin-files?id=${assetId}`, {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) throw new Error('Failed to load asset');
+                
+                const asset = await response.json();
+                
+                // Populate edit form
+                document.getElementById('editAssetId').value = asset.id;
+                document.getElementById('editTitle').value = asset.title || '';
+                document.getElementById('editDescription').value = asset.description || '';
+                document.getElementById('editStation').value = asset.station || '';
+                document.getElementById('editTags').value = asset.tags || '';
+                document.getElementById('editStatus').value = asset.status || 'pending';
+                document.getElementById('editIsFeatured').checked = asset.is_featured || false;
+                
+                document.getElementById('editModal').style.display = 'block';
+            } catch (error) {
+                showAlert('Failed to load asset for editing', 'error');
+            }
+        }
+        
+        // Modal functions
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'block';
+        }
+        
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+            document.getElementById('uploadForm').reset();
+            document.getElementById('fileInfo').textContent = '';
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('editForm').reset();
+        }
+        
+        // Upload form handling
+        document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const sizeInMB = (file.size / 1024 / 1024).toFixed(2);
+                document.getElementById('fileInfo').textContent = `${file.name} (${sizeInMB} MB)`;
+                
+                if (!document.getElementById('title').value) {
+                    const fileName = file.name.replace(/\.[^/.]+$/, "");
+                    document.getElementById('title').value = fileName;
+                }
+            }
+        });
+        
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const file = document.getElementById('file').files[0];
+            const title = document.getElementById('title').value.trim();
+            
+            if (!file || !title) {
+                showUploadAlert('Please select a file and enter a title.', 'error');
+                return;
+            }
+            
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading...';
+            
+            try {
+                // Step 1: Start upload
+                const startResponse = await fetch(`${API_BASE}/admin-start-upload`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        fileName: file.name,
+                        fileType: file.type,
+                        sizeBytes: file.size,
+                        title: title
+                    })
+                });
+                
+                if (!startResponse.ok) throw new Error('Failed to prepare upload');
+                
+                const uploadData = await startResponse.json();
+                
+                // Step 2: Upload file
+                const uploadResponse = await fetch(uploadData.upload_url, {
+                    method: 'PUT',
+                    body: file
+                });
+                
+                if (!uploadResponse.ok) throw new Error('File upload failed');
+                
+                // Step 3: Complete upload
+                const completeResponse = await fetch(`${API_BASE}/admin-complete-upload`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        title: title,
+                        description: document.getElementById('description').value.trim(),
+                        station: document.getElementById('station').value.trim(),
+                        tags: document.getElementById('tags').value.trim(),
+                        notes1: document.getElementById('notes1').value.trim(),
+                        database_url: uploadData.public_url,
+                        original_creation_date: document.getElementById('original_creation_date').value || null,
+                        duration: document.getElementById('duration').value ? parseInt(document.getElementById('duration').value) : null,
+                        file_size: file.size,
+                        file_type: file.type,
+                        is_featured: document.getElementById('is_featured').checked,
+                        scheduled_publish_date: document.getElementById('scheduled_publish_date').value || null,
+                        scheduled_unpublish_date: document.getElementById('scheduled_unpublish_date').value || null,
+                        category_id: document.getElementById('category_id').value ? parseInt(document.getElementById('category_id').value) : null,
+                        collection_id: document.getElementById('collection_id').value ? parseInt(document.getElementById('collection_id').value) : null,
+                        status: document.getElementById('status').value
+                    })
+                });
+                
+                if (!completeResponse.ok) throw new Error('Failed to save asset');
+                
+                showUploadAlert('Asset uploaded successfully!', 'success');
+                closeUploadModal();
+                loadAssets(currentPage);
+                
+            } catch (error) {
+                console.error('Upload failed:', error);
+                showUploadAlert(error.message || 'Upload failed. Please try again.', 'error');
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload Asset';
+            }
+        });
+        
+        // Edit form handling
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const assetId = document.getElementById('editAssetId').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin-files?id=${assetId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        title: document.getElementById('editTitle').value.trim(),
+                        description: document.getElementById('editDescription').value.trim(),
+                        station: document.getElementById('editStation').value.trim(),
+                        tags: document.getElementById('editTags').value.trim(),
+                        status: document.getElementById('editStatus').value,
+                        is_featured: document.getElementById('editIsFeatured').checked
+                    })
+                });
+                
+                if (!response.ok) throw new Error('Failed to update asset');
+                
+                showEditAlert('Asset updated successfully!', 'success');
+                closeEditModal();
+                loadAssets(currentPage);
+                
+            } catch (error) {
+                console.error('Update failed:', error);
+                showEditAlert(error.message || 'Update failed. Please try again.', 'error');
+            }
+        });
+        
+        // Filter functions
+        function applyFilters() {
+            loadAssets(1); // Reset to first page when filtering
+        }
+        
+        // Utility functions
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            return new Date(dateString).toLocaleDateString();
+        }
+        
+        function showAlert(message, type) {
+            // Create and show a temporary alert
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '9999';
+            
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                document.body.removeChild(alert);
+            }, 5000);
+        }
+        
+        function showUploadAlert(message, type) {
+            document.getElementById('uploadAlert').innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                document.getElementById('uploadAlert').innerHTML = '';
+            }, 5000);
+        }
+        
+        function showEditAlert(message, type) {
+            document.getElementById('editAlert').innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                document.getElementById('editAlert').innerHTML = '';
+            }, 5000);
+        }
+        
+        // Logout function
+        async function logout() {
+            try {
+                await fetch(`${API_BASE}/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                window.location.href = '/admin-login';
+            } catch (error) {
+                console.error('Logout failed:', error);
+            }
+        }
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
+
